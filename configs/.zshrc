@@ -1,3 +1,14 @@
+# Start from a stock macOS PATH on Apple Silicon or Intel.
+if [[ -z $HOMEBREW_PREFIX ]]; then
+  for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x $brew_path ]]; then
+      eval "$("$brew_path" shellenv zsh)"
+      break
+    fi
+  done
+  unset brew_path
+fi
+
 typeset -U path
 path=(~/bin ~/.local/bin $path)
 
@@ -15,37 +26,26 @@ bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-searc
 bindkey '^[[H' beginning-of-line '^[[F' end-of-line '^[[3~' delete-char
 bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word
 
-[[ $OSTYPE == darwin* ]] && alias ls='ls -G' || alias ls='ls --color=auto'
+alias ls='ls -G'
 alias ll='ls -lh' la='ls -lha' ..='cd ..'
-(( $+commands[eza] )) && alias ll='eza -l --git' la='eza -la --git'
 
 # venv [python-version]: create .venv with uv if missing, then activate
 venv() {
-  [[ -d .venv ]] || uv venv ${1:+--python} $1 .venv || return
+  [[ -d .venv ]] || uv venv ${1:+--python="$1"} .venv || return
   source .venv/bin/activate
 }
 
-# Prompt: [py:env] ~/dir ❯            branch ✗
+# Prompt: [py:env] ~/dir ❯            branch
 export VIRTUAL_ENV_DISABLE_PROMPT=1
-_py() { [[ -n $VIRTUAL_ENV ]] && print -r -- "%F{magenta}[py:${VIRTUAL_ENV:h:t}]%f " }
-_git() {
+_dotfiles_python_prompt() { [[ -n $VIRTUAL_ENV ]] && print -r -- "%F{magenta}[py:${VIRTUAL_ENV:h:t}]%f " }
+_dotfiles_git_prompt() {
   local b; b=$(git branch --show-current 2>/dev/null) || return
-  [[ -n $(git status --porcelain 2>/dev/null) ]] && b+=' %F{red}✗%f'
+  b=${b//\%/%%}
   print -r -- "%F{blue}${b:-detached}%f"
 }
-PROMPT='$(_py)%F{cyan}%~%f %F{yellow}❯%f '
-RPROMPT='$(_git)'
+PROMPT='$(_dotfiles_python_prompt)%F{cyan}%~%f %F{yellow}❯%f '
+RPROMPT='$(_dotfiles_git_prompt)'
 
-[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-
-# Optional tools
-if (( $+commands[fzf] )); then
-  f=$(fzf --zsh 2>/dev/null) && eval "$f" || source /usr/share/doc/fzf/examples/key-bindings.zsh 2>/dev/null
+if [[ -f ~/.zshrc.local ]]; then
+  source ~/.zshrc.local
 fi
-(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
-for p in zsh-autosuggestions zsh-syntax-highlighting; do
-  for d in ${HOMEBREW_PREFIX:-/opt/homebrew}/share /usr/share; do
-    [[ -r $d/$p/$p.zsh ]] && source $d/$p/$p.zsh && break
-  done
-done
-unset f p d
