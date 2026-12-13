@@ -1,0 +1,12 @@
+# Command line
+brew "git"
+brew "fzf"
+brew "zoxide"
+brew "eza"
+brew "jq"
+brew "uv"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "gh"
+brew "ripgrep"
+brew "fd"

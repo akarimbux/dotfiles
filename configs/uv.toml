@@ -1,2 +1,2 @@
-# Use uv-managed Pythons only, so every machine runs the same builds.
+# Let uv manage Python installations. Pin versions per project.
 python-preference = "only-managed"
