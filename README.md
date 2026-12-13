@@ -14,7 +14,9 @@ git clone https://github.com/akarimbux/dotfiles.git ~/.dotfiles
 exec zsh
 ```
 
-The installer uses macOS’s built-in Zsh. Homebrew installs the [CLI tools](Brewfile) and Zsh plugins without requesting routine upgrades. Rerun the same installer after pulling changes to the package list.
+Use macOS’s Zsh and the Git supplied by Command Line Tools. The [Brewfile](Brewfile) requests four tools — uv, gh, ripgrep and fd. No shell plugins are loaded.
+
+- The prompt shows the branch. Run `git st` to see changed files.
 
 - Use `gh auth login` to connect GitHub on this Mac.
 - Search file contents with `rg` and filenames with `fd`.

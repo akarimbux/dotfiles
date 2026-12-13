@@ -28,7 +28,6 @@ bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word
 
 alias ls='ls -G'
 alias ll='ls -lh' la='ls -lha' ..='cd ..'
-(( $+commands[eza] )) && alias ll='eza -l --git' la='eza -la --git'
 
 # venv [python-version]: create .venv with uv if missing, then activate
 venv() {
@@ -36,24 +35,17 @@ venv() {
   source .venv/bin/activate
 }
 
-# Prompt: [py:env] ~/dir ❯            branch ✗
+# Prompt: [py:env] ~/dir ❯            branch
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 _dotfiles_python_prompt() { [[ -n $VIRTUAL_ENV ]] && print -r -- "%F{magenta}[py:${VIRTUAL_ENV:h:t}]%f " }
 _dotfiles_git_prompt() {
   local b; b=$(git branch --show-current 2>/dev/null) || return
-  [[ -n $(git status --porcelain 2>/dev/null) ]] && b+=' %F{red}✗%f'
+  b=${b//\%/%%}
   print -r -- "%F{blue}${b:-detached}%f"
 }
 PROMPT='$(_dotfiles_python_prompt)%F{cyan}%~%f %F{yellow}❯%f '
 RPROMPT='$(_dotfiles_git_prompt)'
 
-[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-
-# Optional tools
-(( $+commands[fzf] )) && eval "$(fzf --zsh)"
-(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
-for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-  plugin_file=$HOMEBREW_PREFIX/share/$plugin/$plugin.zsh
-  [[ -r $plugin_file ]] && source "$plugin_file"
-done
-unset plugin plugin_file
+if [[ -f ~/.zshrc.local ]]; then
+  source ~/.zshrc.local
+fi
